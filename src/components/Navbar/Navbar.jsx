@@ -1,47 +1,119 @@
-import React from 'react'
-import './Navbar.css'
-// import logo from '../../Assets/logo.png'
-import search_icon from '../../Assets/search_icon.svg'
-import bell_icon from '../../Assets/bell_icon.svg'
-import profile_img from '../../Assets/profile_img.png'
-import caret_icon from '../../Assets/caret_icon.svg'
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Heading, Image } from '@chakra-ui/react';
+import { useNavigate, Link } from 'react-router-dom';
+import WebFont from 'webfontloader';
+import Swal from 'sweetalert2';
+import { BiUserCircle } from 'react-icons/bi';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/auth';
+import Login from '../Main/login';
+import './Navbar.css';
 
-const Navbar = () => {
+export default function Navbar() {
     const navigate = useNavigate();
-    const handleSignOut = () => {
-        // Clear any authentication state (e.g., remove token)
-        localStorage.removeItem('authToken'); // Example of removing the token
-        navigate('/'); // Redirect to Sign In page
-      };
-  return (
-    <div className='navbar'>
-        <div className="navbar-left">
-            {/* <img src={logo} alt="" /> */}
-            <ul> 
-                <li>Home</li>
-                <li>Tv Shows</li>
-                <li>Tv Shows</li>
-                <li>Movies</li>
-                <li>New & Popular</li>
-                <li>My List</li>
-                <li>Browse</li>
-            </ul>
-        </div>
-        <div className="navbar-right">
-            <img src={search_icon} alt="" className='icons'/>
-            <p>Children</p>
-            <img src={bell_icon} alt="" className='icons'/>
-            <div className="navbar-profile">
-                <img src={profile_img} alt="" className='profile'/>
-                <img src={caret_icon} alt="" />
-                <div className="dropdown">
-                    <button onClick={handleSignOut}>Sign Out</button>
-                </div>
-            </div>   
-        </div>
-    </div>
-  )
-}
+    const [loginpop, setloginpop] = useState(false);
+    const [user, setIsAuthenticated] = useState(false);
+    const [src, setsrc] = useState("");
 
-export default Navbar
+    const firebaseConfig = {
+        apiKey: "AIzaSyBOwu1HGOc2LTTjalwwhwEkM16EdziUyEE",
+        authDomain: "free-netflix-7e3cf.firebaseapp.com",
+        projectId: "free-netflix-7e3cf"
+    };
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+
+    useEffect(() => {
+        const unsubscribe = firebase.auth().onAuthStateChanged((user) => {
+            if (user) {
+                setsrc(user.photoURL || "https://i.postimg.cc/7LjQBGFx/icon-5404125-1280.png");
+                setIsAuthenticated(true);
+            } else {
+                setIsAuthenticated(false);
+            }
+        });
+        return () => {
+            unsubscribe();
+        };
+    }, []);
+
+    useEffect(() => {
+        WebFont.load({
+            google: {
+                families: ['Piedra', 'Chilanka']
+            }
+        });
+    }, []);
+
+    const HandelSubmit = (e) => {
+        e.preventDefault();
+        if (e.target.SearchText.value === "") {
+            Swal.fire({
+                position: 'center',
+                icon: 'warning',
+                title: 'Type Something to Search ...',
+                showConfirmButton: false,
+                timer: 2500
+            });
+        } else {
+            navigate(`/search/1/${e.target.SearchText.value}`);
+        }
+    };
+
+    const navlogout = () => {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you want to logout...",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, Logout'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                firebase.auth().signOut();
+                navigate(`/`);
+            }
+        });
+    };
+
+    const loginpophandel = () => {
+        setloginpop(!loginpop);
+    };
+
+    return (
+        <>
+            <header>
+                <Heading color="red">
+                    <Link to="/" style={{ fontFamily: 'Piedra' }}>Free Netflix</Link>
+                </Heading>
+                <ul className="navigaition">
+                    <li><Link to="/movies">Movies</Link></li>
+                    <li><Link to="/webseries">Web Series</Link></li>
+                    <li><Link to="/adult">Adult</Link></li>
+                    <li><Link to="/videos">Videos</Link></li>
+                </ul>
+                <form className="search" onSubmit={HandelSubmit}>
+                    <input type="text" id="SearchText" placeholder="Search..." />
+                </form>
+                {user ? (
+                    <Image
+                        src={src}
+                        onClick={navlogout}
+                        id="usericon"
+                        color="red"
+                    />
+                ) : (
+                    <BiUserCircle
+                        onClick={loginpophandel}
+                        className="usericon"
+                        color="#9b6262"
+                    />
+                )}
+            </header>
+            {loginpop && <Login setloginpop={loginpophandel} />}
+        </>
+    );
+}
