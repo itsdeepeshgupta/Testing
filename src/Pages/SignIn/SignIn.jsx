@@ -1,42 +1,47 @@
-import React,{ useState} from 'react';
-import './SignIn.css';
-import { login,signup} from '../../firebase'
+import React from 'react'
+import './Navbar.css'
+// import logo from '../../Assets/logo.png'
+import search_icon from '../../Assets/search_icon.svg'
+import bell_icon from '../../Assets/bell_icon.svg'
+import profile_img from '../../Assets/profile_img.png'
+import caret_icon from '../../Assets/caret_icon.svg'
+import { useNavigate } from 'react-router-dom';
 
-
-const SignIn = () => {
-    const [signState, setSignState] = useState("Sign In")
-    const [name, setName] = useState(""); 
-    const [email, setEmail] = useState(""); 
-    const [password, setPassword] = useState("");
-    const userAuth = async (event) => {
-      event.preventDefault();
-      if (signState === "Sign In") {
-        
-            await login(email,password);
-            
-      }
-          else {
-            await signup(name,email,password);
-          }
-    }
-    return (
-      <div className='signin'>
-          <div className="signin-form">
-              <h1>{ signState }</h1>
-              <form>
-                  { signState==="Sign Up" ? <input value={name} onChange={(e)=>{setName(e.target.value)}} type="text" placeholder='Name' />:<></>}
-                  <input type="email" value={email} onChange={(e)=>{setEmail(e.target.value)}} placeholder='Email' />
-                  <input type="password" value={password} onChange={(e)=>{setPassword(e.target.value)}}  placeholder='Password' />
-                  <button onClick={userAuth} >{ signState }</button>
-              </form>
-              <div className="form-switch">
-                  { signState==="Sign In"?
-                    <p>Don't have account <span onClick={()=> {setSignState("Sign Up")}}>Sign Up</span></p>:
-                    <p>Already have account <span onClick={()=> {setSignState("Sign In")}}>Sign In</span></p>}
-              </div>
-          </div>
-      </div>
-    )
+const Navbar = () => {
+    const navigate = useNavigate();
+    const handleSignOut = () => {
+        // Clear any authentication state (e.g., remove token)
+        localStorage.removeItem('authToken'); // Example of removing the token
+        navigate('/'); // Redirect to Sign In page
+      };
+  return (
+    <div className='navbar'>
+        <div className="navbar-left">
+            {/* <img src={logo} alt="" /> */}
+            <ul> 
+                <li>Home</li>
+                <li>Tv Shows</li>
+                <li>Tv Shows</li>
+                <li>Movies</li>
+                <li>New & Popular</li>
+                <li>My List</li>
+                <li>Browse</li>
+            </ul>
+        </div>
+        <div className="navbar-right">
+            <img src={search_icon} alt="" className='icons'/>
+            <p>Children</p>
+            <img src={bell_icon} alt="" className='icons'/>
+            <div className="navbar-profile">
+                <img src={profile_img} alt="" className='profile'/>
+                <img src={caret_icon} alt="" />
+                <div className="dropdown">
+                    <button onClick={handleSignOut}>Sign Out</button>
+                </div>
+            </div>   
+        </div>
+    </div>
+  )
 }
 
-export default SignIn
+export default Navbar
